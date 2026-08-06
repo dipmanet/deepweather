@@ -14,7 +14,7 @@ export default function TimeSlider({ value, max, onChange }: TimeSliderProps) {
 				min={0}
 				max={max}
 				value={value}
-				onchange={(event) => onChange(Number(event.target.value))}
+				onChange={(event) => onChange(Number(event.target.value))}
 				className="w-full"
 			/>
 		</div>
