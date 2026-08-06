@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-import { Map, NavigationControl } from "maplibre-gl";
+import mapboxgl, { Map, NavigationControl } from "mapbox-gl";
 
-import "maplibre-gl/dist/maplibre-gl.css";
-import { YR_TILE_BASE } from "@/lib/weather/tile";
+import "mapbox-gl/dist/mapbox-gl.css";
+import { modes } from "@/lib/weather/modes";
+
+mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
 export default function WeatherMap() {
 	const container = useRef<HTMLDivElement>(null);
@@ -19,12 +21,12 @@ export default function WeatherMap() {
 
 		const instance = new Map({
 			container: container.current,
-
-			style: "https://tiles.openfreemap.org/styles/liberty",
-
-			center: [0, 20],
-
-			zoom: 4,
+			style: "mapbox://styles/mapbox/outdoors-v12",
+			center: [84.124008, 28.394857],
+			zoom: 5,
+			minZoom: 4,
+			attributionControl: false,
+			preserveDrawingBuffer: true,
 		});
 
 		map.current = instance;
@@ -42,31 +44,54 @@ export default function WeatherMap() {
 			if (!weather.uid) {
 				return;
 			}
-			const mode = "air-temperature";
+
+			const usableLayers = [
+				"land",
+				"landcover",
+				"landuse",
+				"contour-line",
+				"contour-label",
+				"hillshade",
+				"land-structure-polygon",
+				"land-structure-line",
+				"building",
+				"admin-1-boundary-bg",
+				"admin-0-boundary-bg",
+				"admin-1-boundary",
+				"admin-0-boundary",
+				"admin-0-boundary-disputed",
+				"country-label",
+			];
+			const layers = instance.getStyle().layers;
+
+			layers.forEach((layer) => {
+				if (!usableLayers.includes(layer.id)) {
+					instance.removeLayer(layer.id);
+				}
+			});
+			const mode = modes["temperature"];
 			const timestamp = `${weather.times[1]}`.replace(/[-:TZ]/g, "").slice(0, -2);
-			console.log("test timestatmp", timestamp);
 
 			instance.addSource("temperature", {
 				type: "raster",
-				// tiles: [`/api/weather/tile/${mode}/${weather.uid}/${timestamp}/{z}/{x}/{y}`],
-				tiles: [
-					`https://tiles.yr.no/api/${mode}/${weather.uid}/${timestamp}/tiles/{z}/{x}/{y}.png`,
-				],
+				tiles: [`/api/weather/tile/${mode}/${weather.uid}/${timestamp}/{z}/{x}/{y}`],
 				tileSize: 256,
+				maxzoom: 5,
 			});
 
-			instance.addLayer({
-				id: "temperature",
-
-				type: "raster",
-
-				source: "temperature",
-
-				paint: {
-					"raster-opacity": 0.8,
-					"raster-fade-duration": 0,
+			instance.addLayer(
+				{
+					id: "temperature",
+					type: "raster",
+					source: "temperature",
+					paint: {
+						"raster-opacity": 1,
+						"raster-fade-duration": 0,
+						"raster-resampling": "nearest",
+					},
 				},
-			});
+				"landuse",
+			);
 		});
 
 		return () => {
