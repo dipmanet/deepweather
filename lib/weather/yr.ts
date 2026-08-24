@@ -1,4 +1,6 @@
-const YR_TEMPERATURE_URL = "https://tiles.yr.no/api/air-temperature/";
+import { YR_TILE_BASE } from "./tempcolors";
+
+const YR_TEMPERATURE_URL = `${YR_TILE_BASE}/air-temperature/`;
 
 export interface YrTileTime {
 	time: string;

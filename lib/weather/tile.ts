@@ -1,8 +1,5 @@
-import sharp from "sharp";
-
-import { getColorFromTemperature } from "./tempcolors";
-
-export const YR_TILE_BASE = "https://tiles.yr.no/api";
+import { PNG } from "pngjs";
+import { getColorFromTemperature, YR_TILE_BASE } from "./tempcolors";
 
 export async function fetchAndRecolorTile(
 	mode: string = "air-temperature",
@@ -13,11 +10,10 @@ export async function fetchAndRecolorTile(
 	y: number,
 ): Promise<Buffer> {
 	const url = `${YR_TILE_BASE}/${mode}/${uid}/${timestamp}/tiles/${z}/${x}/${y}.png`;
+
 	console.log("test url", url);
 
 	const response = await fetch(url);
-
-	console.log("test map", response);
 
 	if (!response.ok) {
 		throw new Error(`YR tile request failed: ${response.status}`);
@@ -25,13 +21,16 @@ export async function fetchAndRecolorTile(
 
 	const sourceBuffer = Buffer.from(await response.arrayBuffer());
 
-	const { data, info } = await sharp(sourceBuffer).removeAlpha().raw().toBuffer({
-		resolveWithObject: true,
+	const sourcePng = PNG.sync.read(sourceBuffer);
+
+	const { width, height, data } = sourcePng;
+
+	const outputPng = new PNG({
+		width,
+		height,
 	});
 
-	const output = Buffer.alloc(info.width * info.height * 3);
-
-	for (let i = 0; i < data.length; i += 3) {
+	for (let i = 0; i < data.length; i += 4) {
 		const red = data[i];
 
 		const temperature = red - 128;
@@ -40,22 +39,15 @@ export async function fetchAndRecolorTile(
 
 		const rgb = hexToRgb(color);
 
-		output[i] = rgb.r;
+		outputPng.data[i] = rgb.r;
+		outputPng.data[i + 1] = rgb.g;
+		outputPng.data[i + 2] = rgb.b;
 
-		output[i + 1] = rgb.g;
-
-		output[i + 2] = rgb.b;
+		// Preserve alpha
+		outputPng.data[i + 3] = data[i + 3];
 	}
 
-	return sharp(output, {
-		raw: {
-			width: info.width,
-			height: info.height,
-			channels: 3,
-		},
-	})
-		.png()
-		.toBuffer();
+	return PNG.sync.write(outputPng);
 }
 
 function hexToRgb(hex: string) {
@@ -63,9 +55,7 @@ function hexToRgb(hex: string) {
 
 	return {
 		r: parseInt(value.slice(0, 2), 16),
-
 		g: parseInt(value.slice(2, 4), 16),
-
 		b: parseInt(value.slice(4, 6), 16),
 	};
 }

@@ -3,6 +3,8 @@ export interface TemperatureColor {
 	color: string;
 }
 
+export const YR_TILE_BASE = process.env.NEXT_YR_TILE_BASE
+
 export const temperatureColors: TemperatureColor[] = [
 	{ temperature: -50.0, color: "#481581" },
 	{ temperature: -49.5, color: "#451882" },

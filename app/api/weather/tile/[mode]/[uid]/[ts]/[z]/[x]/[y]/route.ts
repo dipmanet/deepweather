@@ -22,7 +22,6 @@ export async function GET(_request: Request, { params }: Params) {
 		return new Response(new Uint8Array(png), {
 			headers: {
 				"Content-Type": "image/png",
-
 				"Cache-Control": "public, max-age=600, s-maxage=600",
 			},
 		});
