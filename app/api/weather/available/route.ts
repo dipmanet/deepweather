@@ -1,20 +1,25 @@
-import { getAvailableTemperatureTiles } from "@/lib/weather/yr";
+import { modes } from "@/lib/weather/modes";
+import { getAvailableWeatherTiles } from "@/lib/weather/yr";
 
-export async function GET() {
-	try {
-		const data = await getAvailableTemperatureTiles();
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
 
-		return Response.json(data);
-	} catch (error) {
-		console.error("Failed to fetch available tiles:", error);
+    const mode = searchParams.get("mode") ?? modes.temperature;
 
-		return Response.json(
-			{
-				error: "Failed to fetch available weather tiles",
-			},
-			{
-				status: 500,
-			},
-		);
-	}
+    const data = await getAvailableWeatherTiles(mode);
+
+    return Response.json(data);
+  } catch (error) {
+    console.error("Failed to fetch available tiles:", error);
+
+    return Response.json(
+      {
+        error: "Failed to fetch available weather tiles",
+      },
+      {
+        status: 500,
+      },
+    );
+  }
 }
