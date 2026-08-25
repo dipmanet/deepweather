@@ -1,11 +1,7 @@
 import { useContext, useEffect, useRef } from "react";
 import mapboxgl, { Map, NavigationControl } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { modes } from "@/lib/weather/modes";
 import { DataContext } from "@/lib/Store/DataContext";
-import TimeSlider from "./TimeSlider";
-import WeatherLegend from "./WeatherLegend";
-import MapControls from "./MapControls";
 
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
@@ -33,7 +29,7 @@ export default function WeatherMap() {
     };
 
     console.log("mode change", mapMode);
-    fetchAvailableWeather(mapMode);
+    fetchAvailableWeather(mapMode.code);
 
     return () => {
       // cleanup here if needed
@@ -95,7 +91,7 @@ export default function WeatherMap() {
       instance.addSource("weather_source", {
         type: "raster",
         tiles: [
-          `/api/weather/tile/${mapMode}/${availableTiles.uid}/${timestamp}/{z}/{x}/{y}`,
+          `/api/weather/tile/${mapMode?.code}/${availableTiles.uid}/${timestamp}/{z}/{x}/{y}`,
         ],
         tileSize: 256,
         maxzoom: 5,
@@ -125,9 +121,6 @@ export default function WeatherMap() {
   return (
     <>
       <div ref={container} className="h-screen w-full" />
-      <TimeSlider />
-      <WeatherLegend />
-      <MapControls variable={mapMode} onChange={setMapMode} />
     </>
   );
 }

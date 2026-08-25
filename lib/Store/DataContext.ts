@@ -1,11 +1,11 @@
 import React from "react";
 import { AvailableWeatherTiles } from "../weather/yr";
-import { modes } from "../weather/modes";
+import { modes, ModeType } from "../weather/modes";
 
 export interface DataContextType {
   mapRef: React.RefObject<mapboxgl.Map | undefined>;
-  mapMode: string;
-  setMapMode: React.Dispatch<string>;
+  mapMode: ModeType;
+  setMapMode: React.Dispatch<ModeType>;
   availableTiles: AvailableWeatherTiles | object;
   setAvailableTiles: React.Dispatch<AvailableWeatherTiles>;
   mapTime: Date;

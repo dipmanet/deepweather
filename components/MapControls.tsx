@@ -1,26 +1,23 @@
 "use client";
 
+import { DataContext } from "@/lib/Store/DataContext";
 import { modes } from "@/lib/weather/modes";
+import { useContext } from "react";
 
-interface Props {
-  variable: string;
-  onChange: (variable: string) => void;
-}
+export default function MapControls() {
+  const { mapMode, setMapMode } = useContext(DataContext);
 
-export default function MapControls({ variable, onChange }: Props) {
   return (
     <div className="absolute left-5 top-5 z-20 rounded-xl bg-white p-3 shadow-lg">
-      {(Object.keys(modes) as Array<keyof typeof modes>).map((mode) => (
+      {Object.entries(modes).map(([key, value]) => (
         <button
-          key={mode}
-          onClick={() => onChange(modes[mode])}
+          key={key}
+          onClick={() => setMapMode(value)}
           className={`block w-full rounded-lg px-4 py-2 text-left ${
-            variable === modes[mode]
-              ? "bg-black text-white"
-              : "hover:bg-gray-100"
+            value === mapMode ? "bg-black text-white" : "hover:bg-gray-100"
           }`}
         >
-          {mode}
+          {mapMode.title}
         </button>
       ))}
     </div>

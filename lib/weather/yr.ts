@@ -1,4 +1,4 @@
-import { modes } from "./modes";
+import { modes, ModeType } from "./modes";
 import { YR_TILE_BASE } from "./tempcolors";
 
 export interface YrTileTime {
@@ -18,7 +18,7 @@ export interface AvailableWeatherTiles {
 }
 
 export async function getAvailableWeatherTiles(
-  mode: string = modes.temperature,
+  mode: string = modes.temperature.code,
 ): Promise<AvailableWeatherTiles> {
   const weatherUrl = `${YR_TILE_BASE}/${mode}/`;
 

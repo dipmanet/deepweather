@@ -5,7 +5,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const mode = searchParams.get("mode") ?? modes.temperature;
+    const mode = searchParams.get("mode") ?? modes.temperature.code;
 
     const data = await getAvailableWeatherTiles(mode);
 
