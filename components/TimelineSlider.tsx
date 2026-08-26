@@ -9,12 +9,11 @@ import {
   Navigation,
 } from "lucide-react";
 import { DataContext } from "@/lib/Store/DataContext";
+import { ISODateString } from "@/types/weather";
 
 export default function TimelineSlider() {
-  const { availableTiles, mapTime, setMapTime, prevMapTime, setPrevMapTime } =
-    useContext(DataContext);
+  const { availableTiles, mapTime, setMapTime } = useContext(DataContext);
   const mapPlayer = useRef(null);
-  const currentMapTime = new Date(mapTime);
 
   const [selectedHourIndex, setSelectedHourIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -30,7 +29,7 @@ export default function TimelineSlider() {
   const times = availableTiles?.times || [];
   const noApiTiles = times?.length;
 
-  const handleRangeChange = (val) => {
+  const handleRangeChange = (val: number) => {
     clearPlaybackInterval();
     setIsPlaying(false);
     setSelectedHourIndex(val);
@@ -45,16 +44,8 @@ export default function TimelineSlider() {
     }
   };
   useEffect(() => {
-    setMapTime((prev) => {
-      setPrevMapTime(prev);
-      return times[selectedHourIndex];
-    });
+    setMapTime(times[selectedHourIndex] as ISODateString);
   }, [selectedHourIndex]);
-  useEffect(() => {
-    console.log("changing map time", mapTime);
-    setMapTime(availableTiles?.times?.[0]);
-    // setMapTime(new Date(new Date().setMinutes(45)).toUTCString());
-  }, []);
 
   useEffect(() => {
     if (isPlaying) {
