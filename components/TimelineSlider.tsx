@@ -51,6 +51,7 @@ export default function TimelineSlider() {
     });
   }, [selectedHourIndex]);
   useEffect(() => {
+    console.log("changing map time", mapTime);
     setMapTime(availableTiles?.times?.[0]);
     // setMapTime(new Date(new Date().setMinutes(45)).toUTCString());
   }, []);

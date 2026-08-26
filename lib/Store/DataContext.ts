@@ -1,17 +1,18 @@
 import React from "react";
 import { AvailableWeatherTiles } from "../weather/yr";
 import { modes, ModeType } from "../weather/modes";
+import { ISODateString } from "@/types/weather";
 
 export interface DataContextType {
   mapRef: React.RefObject<mapboxgl.Map | undefined>;
   mapMode: ModeType;
   setMapMode: React.Dispatch<ModeType>;
-  availableTiles: AvailableWeatherTiles | object;
+  availableTiles: AvailableWeatherTiles | { [key: string]: string };
   setAvailableTiles: React.Dispatch<AvailableWeatherTiles>;
-  mapTime: Date;
-  setMapTime: React.Dispatch<Date>;
-  prevMapTime: Date | null;
-  setPrevMapTime: React.Dispatch<Date>;
+  mapTime: ISODateString | undefined;
+  setMapTime: React.Dispatch<ISODateString>;
+  prevMapTime: ISODateString | undefined;
+  setPrevMapTime: React.Dispatch<ISODateString>;
 }
 
 export const initDataContext: DataContextType = {
@@ -20,9 +21,9 @@ export const initDataContext: DataContextType = {
   setMapMode: () => undefined,
   availableTiles: {},
   setAvailableTiles: () => undefined,
-  mapTime: new Date(),
+  mapTime: undefined,
   setMapTime: () => undefined,
-  prevMapTime: null,
+  prevMapTime: undefined,
   setPrevMapTime: () => undefined,
 };
 
