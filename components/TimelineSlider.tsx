@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { DataContext } from "@/lib/Store/DataContext";
 import { ISODateString } from "@/types/weather";
+import { getLocalISOString } from "@/lib/utils";
 
 export default function TimelineSlider() {
   const { availableTiles, mapTime, setMapTime } = useContext(DataContext);
@@ -74,7 +75,15 @@ export default function TimelineSlider() {
 		bg-[rgba(255,255,255,0.1)] bg-gradient-to-r from-[rgba(214,244,248,0))] to-[rgba(178,230,237,0.12)] backdrop-blur-md blur-shadow-2"
       >
         <div className="text-right">
-          <p className="text-white text-sm">Wednesday 5:00 pm</p>
+          <p className="text-white text-sm">
+            {new Date(mapTime as string).toLocaleDateString("en", {
+              weekday: "long",
+            })}{" "}
+            {new Date(mapTime as string).toLocaleTimeString("en", {
+              hour: "numeric",
+              minute: "numeric",
+            })}
+          </p>
         </div>
         <div className="flex gap-[6px]">
           <button type="button" className="w-fit" onClick={togglePlay}>

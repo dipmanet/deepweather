@@ -130,7 +130,7 @@ export default function WeatherMap() {
     };
   }, [availableTiles, mapRef]);
 
-  const activeLayerRef = useRef<string>("global_weather");
+  const activeLayerIdRef = useRef<string | null>(null);
   const lastTimestampRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -142,66 +142,66 @@ export default function WeatherMap() {
 
     const timestamp = getApiTimeStamp(mapTime);
 
-    // Skip redundant runs (e.g. the initial mapTime set by the first effect,
+    // Skip redundant runs (e.g. initial mapTime set by the first-load effect,
     // which already painted "global_weather" with this exact timestamp)
     if (timestamp === lastTimestampRef.current) {
       return;
     }
 
     const applyUpdate = () => {
-      const newTileUrl = `/api/weather/tile/${mapMode.code}/${availableTiles.uid}/${timestamp}/{z}/{x}/{y}`;
+      const tileUrl = `/api/weather/tile/${mapMode.code}/${availableTiles.uid}/${timestamp}/{z}/{x}/{y}`;
 
-      const currentLayerId = activeLayerRef.current;
-      const nextLayerId =
-        currentLayerId === "global_weather"
-          ? "global_weather_b"
-          : "global_weather";
-      const nextSourceId =
-        nextLayerId === "global_weather"
-          ? "weather_source"
-          : "weather_source_b";
+      const newSourceId = `weather_source_${timestamp}`;
+      const newLayerId = `global_weather_${timestamp}`;
 
-      // Lazily create the crossfade pair the first time we need it
-      if (!map.getSource("weather_source_b")) {
-        map.addSource("weather_source_b", {
+      const prevLayerId = activeLayerIdRef.current;
+      const prevSourceId = prevLayerId?.replace(
+        "global_weather_",
+        "weather_source_",
+      );
+
+      // Guard against duplicate add if this effect somehow re-fires for the same stamp
+      if (map.getLayer(newLayerId)) return;
+
+      map.addSource(newSourceId, {
+        type: "raster",
+        tiles: [tileUrl],
+        tileSize: 256,
+        maxzoom: 5,
+      });
+
+      map.addLayer(
+        {
+          id: newLayerId,
           type: "raster",
-          tiles: [newTileUrl],
-          tileSize: 256,
-          maxzoom: 5,
-        });
-        map.addLayer(
-          {
-            id: "global_weather_b",
-            type: "raster",
-            source: "weather_source_b",
-            paint: {
-              "raster-opacity": 0,
-              "raster-fade-duration": 300,
-              "raster-resampling": "nearest",
-            },
+          source: newSourceId,
+          paint: {
+            "raster-opacity": 0,
+            "raster-fade-duration": 0,
+            "raster-resampling": "nearest",
           },
-          "landuse",
-        );
-      }
-
-      const nextSource = map.getSource(nextSourceId) as
-        | mapboxgl.RasterTileSource
-        | undefined;
-
-      if (!nextSource) return;
-
-      nextSource.setTiles([newTileUrl]);
+        },
+        "landuse",
+      );
 
       const onSourceData = (e: mapboxgl.MapSourceDataEvent) => {
-        if (e.sourceId !== nextSourceId || !map.isSourceLoaded(nextSourceId)) {
+        if (e.sourceId !== newSourceId || !map.isSourceLoaded(newSourceId)) {
           return;
         }
         map.off("sourcedata", onSourceData);
 
-        map.setPaintProperty(nextLayerId, "raster-opacity", 1);
-        map.setPaintProperty(currentLayerId, "raster-opacity", 0);
+        // New layer is fully loaded — swap it in
+        map.setPaintProperty(newLayerId, "raster-opacity", 1);
 
-        activeLayerRef.current = nextLayerId;
+        // Remove the old layer/source now that the new one is visible
+        if (prevLayerId && map.getLayer(prevLayerId)) {
+          map.removeLayer(prevLayerId);
+        }
+        if (prevSourceId && map.getSource(prevSourceId)) {
+          map.removeSource(prevSourceId);
+        }
+
+        activeLayerIdRef.current = newLayerId;
         lastTimestampRef.current = timestamp;
       };
 
@@ -215,9 +215,5 @@ export default function WeatherMap() {
     }
   }, [mapTime]);
 
-  return (
-    <>
-      <div ref={container} className="h-screen w-full" />
-    </>
-  );
+  return <div ref={container} className="h-screen w-full" />;
 }
